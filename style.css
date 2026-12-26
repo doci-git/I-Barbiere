@@ -254,6 +254,13 @@ h2 {
   border-radius: 6px;
   background: #ddd4c6;
 }
+.gallery-video {
+  grid-column: span 2;
+  display: block;
+  width: 100%;
+  object-fit: contain;
+  background: var(--ink);
+}
 .gallery-item img {
   display: block;
   width: 100%;

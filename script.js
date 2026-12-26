@@ -1,7 +1,10 @@
 "use strict";
 // Inserire numeri reali con prefisso internazionale. Se vuoti, WhatsApp apre la scelta dei contatti.
 const telefoni = { Samed: "+39 3249544633", Andrea: "+39 3312326842" };
-const social = { Instagram: "", Facebook: "" }; // URL completi
+const social = {
+  Instagram: "https://www.instagram.com/ibarbiere.colonnata?gwpx=MTN2cjJjcDkzczY1NA==",
+  Facebook: "",
+}; // URL completi
 const servizi = [
   { nome: "Taglio capelli", durata: 30 },
   { nome: "Regolazione barba", durata: 30 },
@@ -169,7 +172,7 @@ $("#richiesta").onsubmit = (e) => {
     barbiere.value +
     ", sono " +
     cliente.value.trim() +
-    ". Vorrei prenotare da I’Barbiere Colonnata. Servizio:" +
+    ". Vorrei prenotare. Servizio:" +
     servizi[servizio.value].nome +
     " Quando: " +
     giorno.selectedOptions[0].text +
@@ -193,7 +196,7 @@ $("#richiesta").onsubmit = (e) => {
 
 const galleryLightbox = $(".gallery-lightbox");
 const galleryImage = galleryLightbox.querySelector("img");
-$(".gallery").querySelectorAll(".gallery-item").forEach((item) => {
+$(".gallery").querySelectorAll("button.gallery-item").forEach((item) => {
   item.onclick = () => {
     const image = item.querySelector("img");
     galleryImage.src = image.src;
