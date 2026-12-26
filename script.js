@@ -1,6 +1,6 @@
 "use strict";
 // Inserire numeri reali con prefisso internazionale. Se vuoti, WhatsApp apre la scelta dei contatti.
-const telefoni = { Samed: "", Ale: "" };
+const telefoni = { Samed: "+39 3249544633", Ale: "+39 3898883634" };
 const social = { Instagram: "", Facebook: "" }; // URL completi
 const servizi = [
   { nome: "Taglio capelli", durata: 30 },
@@ -50,7 +50,7 @@ tutti(".salonSocial a").forEach((a) => {
 $(".demo").hidden = !$('.contacts a[aria-disabled="true"]');
 $(".demo").textContent = "I contatti disattivati sono di esempio.";
 
-const dialog = $("dialog"),
+const dialog = $(".booking-dialog"),
   barbiere = $("#barbiere"),
   servizio = $("#servizio"),
   giorno = $("#giorno"),
@@ -94,26 +94,31 @@ function orari(data) {
   return valori;
 }
 let scelta = "";
+function aggiornaPulsante() {
+  prepara.disabled =
+    !cliente.value.trim() || !scelta || !orari(giorno.value).includes(scelta);
+}
 function aggiornaOrari() {
-  scelta = "";
-  prepara.disabled = true;
   const slot = $(".slots");
   slot.replaceChildren();
-  for (const valore of orari(giorno.value)) {
+  const disponibili = orari(giorno.value);
+  scelta = disponibili[0] || "";
+  for (const valore of disponibili) {
     const t = document.createElement("button");
     t.type = "button";
     t.textContent = valore;
-    t.setAttribute("aria-pressed", "false");
+    t.setAttribute("aria-pressed", String(valore === scelta));
     t.onclick = () => {
       scelta = valore;
-      prepara.disabled = false;
       for (const altro of slot.children)
         altro.setAttribute("aria-pressed", String(altro === t));
+      aggiornaPulsante();
     };
     slot.append(t);
   }
   if (!slot.children.length)
     slot.textContent = "Nessun orario. Scegli un altro giorno.";
+  aggiornaPulsante();
 }
 function aggiornaGiorni() {
   const prima = giorno.value;
@@ -130,77 +135,74 @@ function aggiornaGiorni() {
 }
 giorno.onchange = aggiornaOrari;
 servizio.onchange = aggiornaGiorni;
-function schermata(fine) {
-  $("#scelte").hidden = fine;
-  $("#riepilogo").hidden = !fine;
-  $("#titolo").textContent = fine
-    ? "Richiesta WhatsApp"
-    : "Il tuo appuntamento";
-  dialog.scrollTop = 0;
-  $("#titolo").focus();
-}
+cliente.oninput = aggiornaPulsante;
 function apri(i, s) {
   barbiere.selectedIndex = i;
   servizio.selectedIndex = s;
   cliente.value = "";
-  giorno.replaceChildren();
   aggiornaGiorni();
+  $("#esito-prenotazione").hidden = true;
+  $("#whatsapp-fallback").hidden = true;
   dialog.showModal();
-  schermata(false);
+  dialog.scrollTop = 0;
+  $("#titolo").focus();
 }
+tutti(".booking-start").forEach((link) =>
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    apri(0, 0);
+  }),
+);
 tutti(".person").forEach((p, i) => (p.onclick = () => apri(i, 0)));
 tutti(".row").forEach((p, i) => (p.onclick = () => apri(0, i)));
-$(".close").onclick = () => dialog.close();
-$("#indietro").onclick = () => schermata(false);
-function creaLink(testo, num, etichetta) {
-  const a = document.createElement("a");
-  a.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(testo);
-  a.className = "cta wa";
-  a.target = "_blank";
-  a.rel = "noopener noreferrer";
-  a.textContent = etichetta;
-  $("#chat").append(a);
-}
+dialog.querySelector(".close").onclick = () => dialog.close();
 $("#richiesta").onsubmit = (e) => {
   e.preventDefault();
   if (!cliente.value.trim() || !orari(giorno.value).includes(scelta)) {
     aggiornaGiorni();
     return;
   }
-  const testo = [
-    "Ciao Samed e Ale, sono " +
-      cliente.value.trim() +
-      ". Vorrei prenotare da I’Barbiere Colonata.",
-    "",
-    "Barbiere scelto: " + barbiere.value,
-    "Servizio: " + servizi[servizio.value].nome,
-    "Quando: " + giorno.selectedOptions[0].text + " alle " + scelta,
-    "",
-    "Mi confermate se è disponibile? Grazie!",
-  ].join("\n");
-  $(".message").textContent = testo;
-  $("#chat").replaceChildren();
-  if (nomi.every((n) => numero(n))) {
-    $("#info").textContent = "Apri entrambe le chat e premi Invia in ciascuna.";
-    nomi.forEach((n) => creaLink(testo, numero(n), "Scrivi a " + n));
+  const testo =
+    "Ciao " +
+    barbiere.value +
+    ", sono " +
+    cliente.value.trim() +
+    ". Vorrei prenotare da I’Barbiere Colonata. Servizio:" +
+    servizi[servizio.value].nome +
+    " Quando: " +
+    giorno.selectedOptions[0].text +
+    " alle " +
+    scelta +
+    " Mi confermate se è disponibile? Grazie!";
+  const num = numero(barbiere.value);
+  const url =
+    "https://wa.me/" +
+    num +
+    "?text=" +
+    encodeURIComponent(testo);
+  const whatsapp = window.open(url, "_blank");
+  if (whatsapp) {
+    whatsapp.opener = null;
+    dialog.close();
   } else {
-    $("#info").textContent =
-      "Scegli Samed e Ale tra i tuoi contatti WhatsApp. Se puoi selezionare una sola chat, ripeti l’invio per l’altro barbiere.";
-    creaLink(testo, "", "Apri WhatsApp");
-  }
-  $("#copia").textContent = "Copia messaggio";
-  schermata(true);
-};
-$("#copia").onclick = async () => {
-  try {
-    await navigator.clipboard.writeText($(".message").textContent);
-    $("#copia").textContent = "Messaggio copiato";
-  } catch {
-    const r = document.createRange();
-    r.selectNodeContents($(".message"));
-    const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(r);
-    $("#copia").textContent = "Copia il testo selezionato";
+    $("#esito-prenotazione").textContent =
+      "Il browser ha bloccato l’apertura automatica. Usa il pulsante qui sotto.";
+    $("#esito-prenotazione").hidden = false;
+    const fallback = $("#whatsapp-fallback");
+    fallback.href = url;
+    fallback.hidden = false;
   }
 };
+
+const galleryLightbox = $(".gallery-lightbox");
+const galleryImage = galleryLightbox.querySelector("img");
+$(".gallery").querySelectorAll(".gallery-item").forEach((item) => {
+  item.onclick = () => {
+    const image = item.querySelector("img");
+    galleryImage.src = image.src;
+    galleryImage.alt = image.alt;
+    galleryLightbox.showModal();
+  };
+});
+galleryLightbox.querySelector(".close").onclick = () =>
+  galleryLightbox.close();

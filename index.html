@@ -33,9 +33,10 @@
           >
           <nav class="">
             <a href="#home">Home</a><a href="#barbieri">I barbieri</a
-            ><a href="#servizi">Servizi</a><a href="#contatti">Dove siamo</a>
+            ><a href="#servizi">Servizi</a
+            ><a href="#galleria">Galleria</a><a href="#contatti">Dove siamo</a>
           </nav>
-          <a href="#barbieri" class="outline"
+          <a href="#barbieri" class="outline booking-start"
             ><svg
               width="20"
               height="20"
@@ -56,7 +57,7 @@
           <div class="eyebrow">Sesto Fiorentino</div>
           <h1>I’Barbiere<br /><i>Colonata</i></h1>
           <p>Tagli su misura e cura della barba.</p>
-          <a class="cta" href="#barbieri"
+          <a class="cta booking-start" href="#barbieri"
             ><svg
               width="20"
               height="20"
@@ -79,8 +80,7 @@
           <article class="profile">
             <button class="person">
               <span
-                class="photo"
-                style="background-position: left center"
+                class="photo samed-photo"
               ></span
               ><span>Samed<small>Prenota con Samed</small></span>
             </button>
@@ -106,8 +106,7 @@
           <article class="profile">
             <button class="person">
               <span
-                class="photo"
-                style="background-position: right center"
+                class="photo ale-photo"
               ></span
               ><span>Ale<small>Prenota con Ale</small></span>
             </button>
@@ -179,9 +178,9 @@
             >
           </div>
         </div>
-        <p class="demo">
+        <!-- <p class="demo">
           Numeri e profili social di esempio · Contatti non attivi
-        </p>
+        </p> -->
       </section>
       <section id="servizi">
         <div class="eyebrow">In poltrona</div>
@@ -189,6 +188,30 @@
         <button class="row">Taglio capelli<span>Prenota</span></button
         ><button class="row">Regolazione barba<span>Prenota</span></button
         ><button class="row">Taglio e barba<span>Prenota</span></button>
+      </section>
+      <section id="galleria" aria-labelledby="titolo-galleria">
+        <div class="eyebrow">La nostra passione</div>
+        <h2 id="titolo-galleria">Il salone in foto</h2>
+        <div class="gallery">
+          <button class="gallery-item" type="button" aria-label="Apri foto 1">
+            <img src="images/gallery-1.jpg" alt="I'Barbiere - foto del salone 1" />
+          </button>
+          <button class="gallery-item" type="button" aria-label="Apri foto 2">
+            <img src="images/gallery-2.jpg" alt="I'Barbiere - foto del salone 2" />
+          </button>
+          <button class="gallery-item" type="button" aria-label="Apri foto 3">
+            <img src="images/gallery-3.jpg" alt="I'Barbiere - foto del salone 3" />
+          </button>
+          <button class="gallery-item" type="button" aria-label="Apri foto 4">
+            <img src="images/gallery-4.jpg" alt="I'Barbiere - foto del salone 4" />
+          </button>
+          <button class="gallery-item" type="button" aria-label="Apri foto 5">
+            <img src="images/gallery-5.jpg" alt="I'Barbiere - foto del salone 5" />
+          </button>
+          <button class="gallery-item" type="button" aria-label="Apri foto 6">
+            <img src="images/gallery-6.jpg" alt="I'Barbiere - foto del salone 6" />
+          </button>
+        </div>
       </section>
       <footer id="contatti">
         <a href="#home" class="brand"
@@ -230,9 +253,16 @@
           >Apri in Google Maps</a
         >
       </footer>
-      <dialog aria-labelledby="titolo">
+      <dialog class="gallery-lightbox" aria-label="Foto ingrandita">
+        <button class="close" type="button" aria-label="Chiudi foto">×</button>
+        <img src="" alt="" />
+      </dialog>
+      <dialog class="booking-dialog" aria-labelledby="titolo">
         <button class="close" aria-label="Chiudi">×</button>
-        <h3 id="titolo" tabindex="-1">Il tuo appuntamento</h3>
+        <h3 id="titolo" tabindex="-1">Prenota il tuo appuntamento</h3>
+        <p class="booking-hint">
+          Scegli giorno e orario, inserisci il tuo nome e invia la richiesta su WhatsApp.
+        </p>
         <form id="richiesta">
           <div id="scelte">
             <label>Barbiere<select id="barbiere"></select></label>
@@ -241,30 +271,19 @@
             <div>Orario preferito</div>
             <div class="slots" role="group" aria-label="Orario preferito"></div>
             <label
-              >Nome e cognome<input
+              >Il tuo nome<input
                 id="cliente"
                 required
                 maxlength="70"
                 autocomplete="name"
                 pattern=".*\S.*"
             /></label>
-            <small
-              >La richiesta non blocca l’orario. Attendi la conferma in
-              chat.</small
-            >
-            <button class="cta" id="prepara" disabled>Prepara messaggio</button>
-          </div>
-          <div id="riepilogo" hidden>
-            <div class="message"></div>
-            <p id="info"></p>
-            <div id="chat"></div>
-            <button class="link" id="copia" type="button">
-              Copia messaggio
-            </button>
-            <p>L’appuntamento è valido dopo la conferma del barbiere.</p>
-            <button class="link" type="button" id="indietro">
-              Modifica richiesta
-            </button>
+            <small>La prenotazione è confermata dal barbiere in chat.</small>
+            <p id="esito-prenotazione" class="booking-status" role="status" hidden></p>
+            <a id="whatsapp-fallback" class="cta wa" target="_blank" rel="noopener noreferrer" hidden>
+              Apri WhatsApp
+            </a>
+            <button class="cta" id="prepara" disabled>Continua su WhatsApp</button>
           </div>
         </form>
       </dialog>
