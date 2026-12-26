@@ -169,7 +169,7 @@ $("#richiesta").onsubmit = (e) => {
     barbiere.value +
     ", sono " +
     cliente.value.trim() +
-    ". Vorrei prenotare da I’Barbiere Colonata. Servizio:" +
+    ". Vorrei prenotare da I’Barbiere Colonnata. Servizio:" +
     servizi[servizio.value].nome +
     " Quando: " +
     giorno.selectedOptions[0].text +
