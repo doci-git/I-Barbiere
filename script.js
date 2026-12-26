@@ -1,6 +1,6 @@
 "use strict";
 // Inserire numeri reali con prefisso internazionale. Se vuoti, WhatsApp apre la scelta dei contatti.
-const telefoni = { Samed: "+39 3249544633", Ale: "+39 3898883634" };
+const telefoni = { Samed: "+39 3249544633", Andrea: "+39 3312326842" };
 const social = { Instagram: "", Facebook: "" }; // URL completi
 const servizi = [
   { nome: "Taglio capelli", durata: 30 },
@@ -47,8 +47,11 @@ tutti(".salonSocial a").forEach((a) => {
   const url = social[a.title];
   if (url && url.startsWith("https://")) attiva(a, url, a.title);
 });
-$(".demo").hidden = !$('.contacts a[aria-disabled="true"]');
-$(".demo").textContent = "I contatti disattivati sono di esempio.";
+const demo = $(".demo");
+if (demo) {
+  demo.hidden = !$('.contacts a[aria-disabled="true"]');
+  demo.textContent = "I contatti disattivati sono di esempio.";
+}
 
 const dialog = $(".booking-dialog"),
   barbiere = $("#barbiere"),
@@ -142,7 +145,6 @@ function apri(i, s) {
   cliente.value = "";
   aggiornaGiorni();
   $("#esito-prenotazione").hidden = true;
-  $("#whatsapp-fallback").hidden = true;
   dialog.showModal();
   dialog.scrollTop = 0;
   $("#titolo").focus();
@@ -175,23 +177,18 @@ $("#richiesta").onsubmit = (e) => {
     scelta +
     " Mi confermate se è disponibile? Grazie!";
   const num = numero(barbiere.value);
+  if (!num) {
+    $("#esito-prenotazione").textContent =
+      "Il numero WhatsApp di questo barbiere non è configurato.";
+    $("#esito-prenotazione").hidden = false;
+    return;
+  }
   const url =
     "https://wa.me/" +
     num +
     "?text=" +
     encodeURIComponent(testo);
-  const whatsapp = window.open(url, "_blank");
-  if (whatsapp) {
-    whatsapp.opener = null;
-    dialog.close();
-  } else {
-    $("#esito-prenotazione").textContent =
-      "Il browser ha bloccato l’apertura automatica. Usa il pulsante qui sotto.";
-    $("#esito-prenotazione").hidden = false;
-    const fallback = $("#whatsapp-fallback");
-    fallback.href = url;
-    fallback.hidden = false;
-  }
+  window.location.assign(url);
 };
 
 const galleryLightbox = $(".gallery-lightbox");
